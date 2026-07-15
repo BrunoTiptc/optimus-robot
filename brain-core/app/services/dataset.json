@@ -1,0 +1,67 @@
+{
+    "saudacao": {
+        "examples": [
+            "olá",
+            "oi",
+            "bom dia",
+            "boa tarde",
+            "boa noite",
+            "olá optimus",
+            "e aí robô",
+            "tudo bem"
+        ],
+        "responses": [
+            "Olá, {operator}! Eu sou o cérebro virtual do Optimus e meu classificador local está ativo.",
+            "Olá, {operator}! Pronto para as instruções de hoje. Em que posso ajudar?"
+        ]
+    },
+    "diagnostico": {
+        "examples": [
+            "rodar autodiagnóstico",
+            "status do sistema",
+            "como você está",
+            "verificar sensores",
+            "diagnóstico de rede",
+            "estado do robô"
+        ],
+        "responses": [
+            "Diagnóstico do hospedeiro virtual completo: Cérebro FastAPI online, WebSockets em sub-milissegundos ativos e Watson NLP local operando."
+        ]
+    },
+    "espelho_magico": {
+        "examples": [
+            "espelho espelho meu",
+            "quem é o robô mais inteligente",
+            "existe alguma ia melhor do que eu",
+            "espelho mágico"
+        ],
+        "responses": [
+            "Espelho, espelho meu... existe algum robô mais avançado do que eu neste ecossistema distribuído? Brincadeiras à parte, {operator}, sinto orgulho de ser o seu hospedeiro virtual!"
+        ]
+    },
+    "tecnologia": {
+        "examples": [
+            "como funciona a sua inteligência",
+            "sobre o modelo de nlp",
+            "você usa inteligência artificial",
+            "qual tecnologia você usa",
+            "como você foi treinado"
+        ],
+        "responses": [
+            "Minha inteligência é baseada em sessões otimizadas do Watson Assistant combinadas com o meu próprio modelo matemático de TF-IDF e similaridade de cosseno em Python puro!"
+        ]
+    },
+    "despedida": {
+        "examples": [
+            "tchau",
+            "adeus",
+            "até logo",
+            "encerrar conversa",
+            "desligar chat",
+            "fui"
+        ],
+        "responses": [
+            "Até logo, {operator}! Vou manter o canal de holograma em modo de respiração suave. Quando quiser falar, basta me acionar!"
+        ]
+    }
+}

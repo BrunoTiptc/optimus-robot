@@ -168,59 +168,18 @@ class AIService:
     @staticmethod
     def _query_local_watson_nlp(user_input: str, user_name: str) -> Tuple[str, str]:
         """
-        Motor NLP local baseado em regras (contingência amigável).
+        Motor NLP local inteligente baseado em TF-IDF e Similaridade de Cosseno.
         """
-        text = user_input.lower()
+        from app.services.nlp_model import optimus_nlp
+        
+        # Classifica a intenção e traz a resposta do dataset
+        detected_intent, response, confidence = optimus_nlp.predict(user_input)
+        
+        # Formata o marcador {operator} dinamicamente na resposta
         operator = user_name if user_name else "Operador"
-
-        if any(greet in text for greet in ["olá", "oi", "bom dia", "boa tarde", "boa noite", "hello", "hi"]):
-            return (
-                f"Olá, {operator}! Eu sou o cérebro virtual do Optimus. "
-                "Estou pronto e com conexão WebSocket ativa para receber suas instruções!",
-                "saudacao",
-            )
-
-        if "meu nome é" in text or "me chamo" in text:
-            return (
-                f"Entendido perfeitamente, {operator}! Salvei o seu nome na minha memória "
-                "de contexto do Watson Assistant. O Firestore foi atualizado na nuvem!",
-                "identificacao",
-            )
-
-        if any(word in text for word in ["status", "diagnóstico", "operação", "como você está", "funcionamento"]):
-            return (
-                f"Diagnóstico do hospedeiro virtual Optimus completo: "
-                "Cérebro FastAPI online, WebSockets em sub-milissegundos ativos e Firebase Firestore sincronizado. "
-                f"Estou pronto para servir você, {operator}!",
-                "diagnostico",
-            )
-
-        if "espelho" in text:
-            return (
-                f"Espelho, espelho meu... Existe algum robô mais avançado do que eu neste ecossistema distribuído? "
-                f"Brincadeiras à parte, {operator}, sinto orgulho de ser o seu hospedeiro virtual!",
-                "espelho_magico",
-            )
-
-        if any(word in text for word in ["inteligência", "ia", "artificial", "tecnologia", "watson", "firestore"]):
-            return (
-                "Minha inteligência é baseada em sessões otimizadas baseadas nas melhores práticas de IA do IBM Watson. "
-                "Isso me permite consolidar nossa conversa e evitar o lag ou lixo no Firestore!",
-                "tecnologia",
-            )
-
-        if any(bye in text for bye in ["tchau", "adeus", "até logo", "encerrar", "fechar", "sair"]):
-            return (
-                f"Até logo, {operator}! Vou manter o canal de holograma em modo de respiração suave. "
-                "Quando quiser falar, basta me acionar!",
-                "despedida",
-            )
-            
-
-        return (
-            f"Recebi seu comando, {operator}: '{user_input}'. Meu motor Watson NLP "
-            "processou seu evento e registrou o log no Firestore na nuvem! O que faremos a seguir?",
-            "contingencia",
-        )
+        formatted_response = response.replace("{operator}", operator)
+        
+        print(f"📊 [NLP-MATEMÁTICA]: Intenção='{detected_intent}', Confiança={confidence:.2f}")
+        return formatted_response, detected_intent
         
 ai_service = AIService()

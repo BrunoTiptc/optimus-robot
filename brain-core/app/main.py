@@ -46,12 +46,34 @@ async def chat(payload: ChatRequest):
     if not user_message:
         raise HTTPException(status_code=400, detail="A mensagem não pode estar vazia.")
 
-    # Se a chave da API não estiver configurada, cai no Fallback local
+    # Se a chave da API não estiver configurada, cai no novo classificador NLP local (TF-IDF + Cosseno)
     if not client:
+        from app.services.nlp_model import optimus_nlp
+        
+        # Prediz a intenção e a resposta ideal usando similaridade de cosseno
+        detected_intent, local_response, confidence = optimus_nlp.predict(user_message)
+        
+        # Formata o marcador {operator} para o seu nome
+        formatted_response = local_response.replace("{operator}", "Bruno")
+        
+        print(f"📊 [NLP-DOCKER/LOCAL]: Intenção='{detected_intent}', Confiança={confidence:.2f}")
+        
+        # Publica a resposta no Redis para o holograma falar em tempo real
+        try:
+            from app.core.redis_client import redis_client
+            import json as _json
+            redis_client.publish("optimus:hologram:speech", _json.dumps({
+                "event_type": "voice_broadcast",
+                "data": {"text": formatted_response}
+            }))
+        except Exception as redis_err:
+            print(f"⚠️  [REDIS-NLP]: Não foi possível enviar áudio para o Pub/Sub: {redis_err}")
+
         return {
             "status": "fallback",
-            "author": "Optimus Core Local",
-            "message": "Desculpe, mestre. Meu link neural com os servidores externos falhou, mas continuo operacional localmente."
+            "author": "Optimus Core Local (TF-IDF)",
+            "message": formatted_response,
+            "intent": detected_intent
         }
 
     try:

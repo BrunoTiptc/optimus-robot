@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import json
 import math
 import re
@@ -9,7 +9,7 @@ from typing import Dict, List, Tuple
 class OptimusNLP:
     """
     Classificador NLP em Python Puro usando TF-IDF e Similaridade de Cosseno.
-    Permite classificar intenções e buscar respostas a partir de dados de treino locais.
+    Permite classificar intenÃ§Ãµes e buscar respostas a partir de dados de treino locais.
     """
     def __init__(self, dataset_path: str = None):
         if dataset_path is None:
@@ -22,56 +22,66 @@ class OptimusNLP:
         self.train()
 
     def _tokenize(self, text: str) -> List[str]:
-        # Limpa pontuações e converte para minúsculas
+        # Limpa pontuaÃ§Ãµes e converte para minÃºsculas
         cleaned = re.sub(r'[^\w\s]', '', text.lower())
         return [w for w in cleaned.split() if w]
 
     def train(self):
-        """Treina o modelo carregando os dados do dataset.json e calculando a matriz TF-IDF."""
         try:
-            with open(self.dataset_path, "r", encoding="utf-8") as f:
+            with open(self.dataset_path, "r", encoding="utf-8-sig") as f:
                 dataset = json.load(f)
         except Exception as e:
-            print(f"⚠️ [NLP-ERRO]: Falha ao carregar dataset.json ({e}).")
+            print(f"âš ï¸ [NLP-ERRO]: Falha ao carregar dataset.json ({e}).")
             dataset = {}
 
         documents: List[Tuple[str, List[str], List[str]]] = []
         all_tokens = []
 
-        # 1. Coleta exemplos de frases e tokeniza
+        # suportar dois formatos:
+        # - formato antigo: intent: { "examples": [...], "responses": [...] }
+        # - formato novo: intent: { "file": "strings/intent.json" }
         for intent, data in dataset.items():
-            examples = data.get("examples", [])
-            responses = data.get("responses", [])
+            if isinstance(data, dict) and "file" in data:
+                file_path = Path(__file__).parent / data["file"]
+                try:
+                    with open(file_path, "r", encoding="utf-8-sig") as fh:
+                        local = json.load(fh)
+                    examples = local.get("examples", [])
+                    responses = local.get("responses", [])
+                except Exception as e:
+                    print(f"âš ï¸ [NLP-ERRO]: Falha ao ler {file_path} ({e}).")
+                    examples, responses = [], []
+            else:
+                examples = data.get("examples", []) if isinstance(data, dict) else []
+                responses = data.get("responses", []) if isinstance(data, dict) else []
+
             for ex in examples:
                 tokens = self._tokenize(ex)
                 if tokens:
                     documents.append((intent, tokens, responses))
                     all_tokens.extend(tokens)
 
-        # 2. Cria vocabulário único ordenado
+        # Construir vocabulÃ¡rio e IDF
         self.vocabulary = list(sorted(set(all_tokens)))
         N = len(documents)
-
-        # 3. Calcula o IDF (Frequência Inversa nos Documentos)
         self.idf = {}
         if N > 0:
             for word in self.vocabulary:
                 df = sum(1 for _, tokens, _ in documents if word in tokens)
-                # Fórmula clássica do IDF com suavização
                 self.idf[word] = math.log((1 + N) / (1 + df)) + 1
         else:
             self.idf = {word: 1.0 for word in self.vocabulary}
 
-        # 4. Vetoriza todas as frases de treino em TF-IDF
+        # Vetorizar documentos de treino
         self.trained_documents = []
         for intent, tokens, responses in documents:
             vector = self._vectorize(tokens)
             self.trained_documents.append((intent, responses, vector))
-        
-        print(f"🧠 [NLP-LOCAL]: Treinamento concluído! {len(self.trained_documents)} frases mapeadas em {len(self.vocabulary)} palavras.")
 
+        print(f"ðŸ§  [NLP-LOCAL]: Treinamento concluÃ­do! {len(self.trained_documents)} frases mapeadas em {len(self.vocabulary)} palavras.")
+    
     def _vectorize(self, tokens: List[str]) -> List[float]:
-        """Calcula o vetor TF-IDF de uma lista de tokens com base no vocabulário."""
+        """Calcula o vetor TF-IDF de uma lista de tokens com base no vocabulÃ¡rio."""
         tf_counts = {}
         for token in tokens:
             if token in self.vocabulary:
@@ -85,7 +95,7 @@ class OptimusNLP:
         return vector
 
     def _cosine_similarity(self, vec_a: List[float], vec_b: List[float]) -> float:
-        """Mede a semelhança entre dois vetores calculando o cosseno do ângulo entre eles."""
+        """Mede a semelhanÃ§a entre dois vetores calculando o cosseno do Ã¢ngulo entre eles."""
         dot_product = sum(a * b for a, b in zip(vec_a, vec_b))
         norm_a = math.sqrt(sum(a * a for a in vec_a))
         norm_b = math.sqrt(sum(b * b for b in vec_b))
@@ -94,15 +104,15 @@ class OptimusNLP:
         return dot_product / (norm_a * norm_b)
 
     def predict(self, user_input: str, threshold: float = 0.22) -> Tuple[str, str, float]:
-        """Prediz a intenção do usuário buscando a frase de treino mais próxima via Cosseno."""
+        """Prediz a intenÃ§Ã£o do usuÃ¡rio buscando a frase de treino mais prÃ³xima via Cosseno."""
         tokens = self._tokenize(user_input)
         if not tokens or not self.trained_documents:
-            return "contingencia", "Desculpe, não entendi o que você disse.", 0.0
+            return "contingencia", "Desculpe, nÃ£o entendi o que vocÃª disse.", 0.0
 
         query_vector = self._vectorize(tokens)
         best_intent = "contingencia"
         best_similarity = 0.0
-        responses = ["Desculpe, ainda não sei como responder a isso."]
+        responses = ["Desculpe, ainda nÃ£o sei como responder a isso."]
 
         # Compara a entrada com cada exemplo do dataset de treino
         for intent, resp_list, doc_vector in self.trained_documents:
@@ -112,13 +122,15 @@ class OptimusNLP:
                 best_intent = intent
                 responses = resp_list
 
-        # Verifica se o nível de confiança atinge o limite (threshold)
+        # Verifica se o nÃ­vel de confianÃ§a atinge o limite (threshold)
         if best_similarity >= threshold:
             response = random.choice(responses) if responses else "..."
             return best_intent, response, best_similarity
 
-        return "contingencia", "Ainda não fui treinado para essa pergunta, mas registrei sua dúvida!", best_similarity
+        return "contingencia", "Ainda nÃ£o fui treinado para essa pergunta, mas registrei sua dÃºvida!", best_similarity
 
 
-# Expõe o modelo treinado pronto para uso
+# ExpÃµe o modelo treinado pronto para uso
 optimus_nlp = OptimusNLP()
+
+

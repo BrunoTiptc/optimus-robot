@@ -1,0 +1,4 @@
+{
+  "examples": ["olá","oi","bom dia","boa tarde","boa noite","olá optimus","e aí robô","tudo bem"],
+  "responses": ["Olá, {operator}! Eu sou o cérebro virtual do Optimus e meu classificador local está ativo.","Olá, {operator}! Pronto para as instruções de hoje. Em que posso ajudar?"]
+}

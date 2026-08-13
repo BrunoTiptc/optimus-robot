@@ -1,78 +1,77 @@
+$content = @'
 # Documento de Requisitos
 
-Este documento reúne todos os requisitos essenciais e próximos passos do projeto Optimus Robot. Use esta lista para acompanhar o progresso e garantir que todas as etapas importantes sejam cumpridas.
+Este documento reúne os requisitos essenciais e próximos passos do projeto Optimus Robot. Use esta lista para acompanhar o progresso e garantir que todas as etapas importantes sejam cumpridas.
 
 ## Requisitos Funcionais
-- [ ] Descrever as funcionalidades principais do sistema
-- [ ] Definir fluxos de usuário
-- [ ] Especificar integrações necessárias
-- [ ] Implementar a conexão do `brain-core` com o Redis
-- [ ] Criar um serviço de eventos (ex: `event_service.py`) para publicar mensagens
-- [ ] Testar a latência da comunicação Redis
-- [ ] Implementar o `ai_service.py` (placeholder)
-- [ ] Conectar com a API da OpenAI (chave no `.env.example`)
-- [ ] Criar o `context_service.py` para análise de longo prazo do usuário
+- [ ] Conectar o `brain-core` ao Redis e validar pub/sub.
+- [ ] Criar `event_service.py` para publicar/assinar eventos (holograma, voz, telemetria).
+- [ ] Implementar `ai_service.py` (pipeline NLP local + fallback para Gemini/OpenAI).
+- [ ] Criar `context_service.py` para histórico, slots e contexto de sessão.
+- [ ] Integrar o endpoint `/robot/chat` ao `AIService` e publicar respostas no Redis.
+- [ ] Frontend: adicionar botão de microfone (captura áudio → transcrição → popula input do chat).
+- [ ] Frontend: ajustar painel para não sobrepor o robô (CSS, z-index e responsividade).
+- [ ] Implementar retrain via comando/endpoint (`optimus_nlp.train()` sem reiniciar).
+- [ ] Teste end‑to‑end: frontend → `/robot/chat` → `AIService` → Redis → frontend (WebSocket).
 
 ## Requisitos Não Funcionais
-- [ ] Definir requisitos de desempenho
-- [ ] Estabelecer padrões de segurança
-- [ ] Documentar requisitos de usabilidade
+- [ ] Definir metas de desempenho (latência aceitável, throughput).
+- [ ] Estabelecer padrões de segurança (sanitização, proteção de chaves, rate‑limit).
+- [ ] Documentar requisitos de usabilidade e acessibilidade.
+- [ ] Planejar deploy/monitoring (supervisor, docker-compose, health checks).
 
 ## Critérios de Aceitação
-- [ ] Listar critérios claros para cada requisito
-
-## Preparação de Hardware (O Corpo Físico do Robô)
-- [ ] Assim que o Arduino Ventuno Q chegar: criar a pasta `firmware/` para o código C++
-- [ ] Integrar a Jetson Nano: preparar o módulo `ai-accelerator/` para processamento de borda pesado (40 TOPS)
-- [ ] Configurar a Raspberry Pi como o Master (Orquestrador) físico distribuído
+- [ ] `/robot/chat` responde 200 e publica evento no Redis.
+- [ ] Botão de voz transcreve e popula o campo de mensagem em ≥ 80% dos testes manuais.
+- [ ] Painel não sobrepõe o robô em resoluções desktop/tablet/mobile.
+- [ ] `optimus_nlp.train()` recarrega dados com sucesso sem reiniciar processo (via menu ou `/admin/retrain`).
+- [ ] Testes automatizados cobrem o endpoint de chat e fluxo Redis.
 
 ## Interface e Hospedeiro Virtual (O Espelho Mágico)
-- [x] Conectar o holograma 3D ao back-end via WebSockets para sincronização de estados em tempo real
-- [x] Adicionar o painel de telemetria e controle local das ações do Firestore
-- [ ] Integrar síntese de voz (fala) com movimento síncrono da boca do robô 3D
+- [x] Conectar o holograma 3D ao back-end via WebSockets para sincronização de estados em tempo real.
+- [x] Adicionar painel de telemetria e controle local das ações do Firestore.
+- [ ] Integrar síntese de voz (TTS) com movimento síncrono da boca do robô 3D.
+- [ ] Ajustar layout do painel para não cobrir o robô; adicionar feedback visual de transcrição.
 
-## Observações
-- [ ] Adicionar observações relevantes durante o desenvolvimento
+### Entrada por voz (proposta simples)
+- [ ] Captura áudio no navegador via Web Speech API (quando disponível) ou MediaRecorder + envio ao backend/Google STT.
+- [ ] Transcrição → preencher input do chat → enviar automaticamente (ou permitir edição).
+- [ ] Mostrar transcrição em tempo real e status (gravando, transcrevendo, erro).
+- [ ] Fallback para Google Speech‑to‑Text se API não suportada.
 
-brain-core/
-│
-├── app/
-│   │
-│   ├── main.py
-│   │
-│   ├── core/
-│   │   ├── config.py
-│   │   ├── event_bus.py
-│   │   ├── state.py
-│   │   └── redis_client.py
-│   │
-│   ├── routes/
-│   │   ├── health_routes.py
-│   │   ├── chat_routes.py
-│   │   └── robot_routes.py
-│   │
-│   ├── services/
-│   │   ├── brain_service.py
-│   │   ├── emotion_service.py
-│   │   ├── memory_service.py
-│   │   ├── speech_service.py
-│   │   └── hologram_service.py
-│   │
-│   ├── websocket/
-│   │   └── socket_manager.py
-│   │
-│   ├── models/
-│   │   ├── chat_model.py
-│   │   ├── emotion_model.py
-│   │   └── robot_model.py
-│   │
-│   └── utils/
-│       ├── logger.py
-│       └── helpers.py
-│
-├── requirements.txt
-├── Dockerfile
-└── docker-compose.yml
+## Preparação de Hardware (O Corpo Físico do Robô)
+- [ ] Assim que o Arduino Ventuno Q chegar: criar `firmware/` para código C++.
+- [ ] Integrar Jetson Nano: preparar `ai-accelerator/` para inferência de borda.
+- [ ] Configurar Raspberry Pi como Master (orquestrador) físico distribuído.
 
+## Módulo Visão Computacional (novo)
+- [ ] Criar repositório/módulo separado `vision-core/`.
+- Responsabilidades iniciais:
+  - Captura de câmera, pré-processamento, detecção/segmentação.
+  - Integração com backend via Redis/pubsub para sinais multimodais.
+  - Protótipo com OpenCV + modelos leves (MobileNet/YOLOv5/YOLO‑Nano).
+- Entregáveis iniciais:
+  - PoC com detecção simples e publicação de eventos no Redis.
+  - Pipeline de pré-processamento para integração com multimodalidade no `brain-core`.
 
-**Dica:** Sempre que fizer uma grande mudança, dê um `git push` para não perder o progresso!
+## Observações / Próximos passos
+- [ ] Expandir dataset em `brain-core/app/services/strings/` com exemplos reais antes de treinar em produção.
+- [ ] Criar testes automatizados para o endpoint de chat e integração Redis.
+- [ ] Priorizar implementação do botão de voz no frontend para acelerar validação de UX.
+- [ ] Iniciar `vision-core/` como projeto separado para manter escopo limpo.
+- [ ] Definir responsáveis e prazos para os itens críticos.
+
+## Estrutura sugerida do repositório
+- `brain-core/` — backend, NLP, Redis, routes, services.
+- `vision-core/` — visão computacional (separado).
+- `Hologram3d/` — frontend painel / holograma.
+- `optimus-robot/` — scripts, docs, infra (start.bat, deploy).
+
+## Equipe / Autoria
+- Responsável: Bruno César Alves  
+- Colaboradores: (adicionar conforme o time cresce)
+
+**Dica:** Sempre que fizer uma grande mudança, faça `git add` + `git commit` + `git push` para não perder o progresso.
+'@
+
+Set-Content -Path ".\Documentacao\Documento de Requisitos.md" -Value $content -Encoding UTF8

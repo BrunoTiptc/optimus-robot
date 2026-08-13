@@ -1,3 +1,4 @@
+@'
 @echo off
 REM Start script para backend Optimus Robot (Windows)
 REM Este arquivo roda no diretório brain-core.
@@ -22,23 +23,25 @@ echo 2) Rodar testes (pytest)
 echo 3) Abrir frontend (index.html)
 echo 4) Abrir frontend React Hologram3d
 echo 5) Instalar / atualizar dependencias
-echo 6) Sair
+echo 6) Retrain NLP model
+echo 7) Sair
 echo.
-set /p choice=Escolha uma opcao [1-6]:
+set /p choice=Escolha uma opcao [1-7]:
 
 if "%choice%"=="1" goto START_SERVER
 if "%choice%"=="2" goto RUN_TESTS
 if "%choice%"=="3" goto OPEN_FRONTEND
 if "%choice%"=="4" goto OPEN_REACT_FRONTEND
 if "%choice%"=="5" goto INSTALL_DEPS
-if "%choice%"=="6" goto END
+if "%choice%"=="6" goto RETRAIN
+if "%choice%"=="7" goto END
 
 echo Opcao invalida. Tente novamente.
 pause
 goto MENU
 
 :ACTIVATE
-call .venv\Scripts\activate.bat
+call ".venv\Scripts\activate.bat"
 goto :eof
 
 :INSTALL_DEPS
@@ -64,7 +67,7 @@ if exist "%KEY_PATH%" (
 )
 
 echo Iniciando servidor backend em nova janela...
-start "Optimus Backend" cmd /k "cd /d "%~dp0" && call ".venv\Scripts\activate.bat" && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"
+start "Optimus Backend" cmd /k cd /d "%~dp0" ^&^& call ".venv\Scripts\activate.bat" ^&^& uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 goto MENU
 
@@ -73,8 +76,8 @@ call :ACTIVATE
 echo.
 echo [SISTEMA] Injetando PYTHONPATH para o ambiente Windows...
 echo.
-REM Configura o caminho absoluto da pasta raiz + brain-core para o Python achar a pasta 'app'
-set "PYTHONPATH=%~dp0;%~dp0brain-core"
+REM Configura o caminho absoluto para o diretório brain-core para o Python achar o package 'app'
+set "PYTHONPATH=%~dp0"
 pytest "%~dp0..\tests"
 pause
 goto MENU
@@ -83,7 +86,7 @@ goto MENU
 REM Força o prompt de comando a usar a codificação UTF-8 (Page Code 65001) para aceitar o emoji
 chcp 65001 >nul
 
-REM Define os caminhos sem aspas internas para não quebrar o interpretador do Windows
+REM Define os caminhos relativos corretos para o frontend
 set "FRONTEND_DIR=%~dp0..\..\HologramOptimus"
 set "FRONTEND_HTML=%~dp0..\..\HologramOptimus\index.html"
 
@@ -123,6 +126,22 @@ if exist "%REACT_DIR%\package.json" (
 pause
 goto MENU
 
+:RETRAIN
+call :ACTIVATE
+echo.
+echo [SISTEMA] Recarregando / treinando o modelo NLP local...
+REM Garante que o Python encontre o package 'app' (estamos em %~dp0 que é brain-core)
+set "PYTHONPATH=%~dp0"
+python -c "from app.services.nlp_model import optimus_nlp; optimus_nlp.train(); print('retrain done')"
+if %ERRORLEVEL% equ 0 (
+  echo [SISTEMA] Retrain concluido com sucesso.
+) else (
+  echo [SISTEMA] Erro ao executar retrain. Codigo: %ERRORLEVEL%
+)
+pause
+goto MENU
+
 :END
 endlocal
 exit /b
+'@ | Set-Content .\brain-core\start.bat -Encoding UTF8

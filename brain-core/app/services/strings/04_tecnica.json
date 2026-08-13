@@ -1,0 +1,4 @@
+﻿{
+  "examples": ["como funciona sua inteligência","o que é TF-IDF","como você foi treinado","qual tecnologia você usa","como re-treinar o modelo"],
+  "responses": ["Uso TF‑IDF + similaridade de cosseno para classificação local; o arquivo de treino é `dataset.json` e você pode re-treinar com o comando ou via endpoint de retrain.","Para re-treinar: rode `python -c \"from app.services.nlp_model import optimus_nlp; optimus_nlp.train()\"` no diretório `brain-core` ou use o menu do `start.bat`."]
+}

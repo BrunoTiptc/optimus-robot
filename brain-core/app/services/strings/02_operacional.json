@@ -1,0 +1,4 @@
+﻿{
+  "examples": ["rodar autodiagnóstico","status do sistema","verificar sensores","diagnóstico de rede","estado do robô","mostrar logs","reiniciar subsistema"],
+  "responses": ["Diagnóstico realizado: serviços online. Se quiser, posso rodar checagens mais profundas.","Ok, iniciando verificação de sensores. Aviso quando terminar."]
+}

@@ -1,10 +1,9 @@
-@'
 @echo off
-REM Start script para backend Optimus Robot (Windows)
-REM Este arquivo roda no diretório brain-core.
+REM Start script para Optimus Robot (Windows)
+REM Inicia brain-core + vision-core + frontend juntos
 setlocal enabledelayedexpansion
 
-REM Navega para o diretório do script
+REM Navega para o diretório do script (brain-core)
 cd /d "%~dp0"
 
 REM Cria ambiente virtual se ainda não existir
@@ -15,26 +14,30 @@ if not exist ".venv\Scripts\activate.bat" (
 :MENU
 cls
 echo ================================================
-echo Optimus Robot Launcher - brain-core
+echo Optimus Robot Launcher - Complete System
 echo ================================================
 echo.
-echo 1) Iniciar servidor backend
-echo 2) Rodar testes (pytest)
-echo 3) Abrir frontend (index.html)
-echo 4) Abrir frontend React Hologram3d
-echo 5) Instalar / atualizar dependencias
-echo 6) Retrain NLP model
-echo 7) Sair
+echo 1) Iniciar TUDO (Docker + Vision + Frontend)
+echo 2) Iniciar apenas BRAIN-CORE (Docker)
+echo 3) Iniciar apenas VISION-CORE
+echo 4) Rodar testes (pytest)
+echo 5) Abrir frontend (index.html)
+echo 6) Abrir frontend React Hologram3d
+echo 7) Instalar / atualizar dependencias
+echo 8) Retrain NLP model
+echo 9) Sair
 echo.
-set /p choice=Escolha uma opcao [1-7]:
+set /p choice=Escolha uma opcao [1-9]:
 
-if "%choice%"=="1" goto START_SERVER
-if "%choice%"=="2" goto RUN_TESTS
-if "%choice%"=="3" goto OPEN_FRONTEND
-if "%choice%"=="4" goto OPEN_REACT_FRONTEND
-if "%choice%"=="5" goto INSTALL_DEPS
-if "%choice%"=="6" goto RETRAIN
-if "%choice%"=="7" goto END
+if "%choice%"=="1" goto START_ALL
+if "%choice%"=="2" goto START_BRAIN
+if "%choice%"=="3" goto START_VISION
+if "%choice%"=="4" goto RUN_TESTS
+if "%choice%"=="5" goto OPEN_FRONTEND
+if "%choice%"=="6" goto OPEN_REACT_FRONTEND
+if "%choice%"=="7" goto INSTALL_DEPS
+if "%choice%"=="8" goto RETRAIN
+if "%choice%"=="9" goto END
 
 echo Opcao invalida. Tente novamente.
 pause
@@ -53,66 +56,103 @@ echo Dependencias instaladas/atualizadas.
 pause
 goto MENU
 
-:START_SERVER
-set REDIS_URL=redis://localhost:6379
+:START_ALL
+cls
+echo ================================================
+echo Iniciando OPTIMUS COMPLETO
+echo ================================================
+echo.
+echo [1/4] Docker (Redis + Brain-Core)... 
+cd /d "%~dp0.."
+docker compose down >nul 2>&1
+docker compose up -d redis brain-core
 
-REM Define automaticamente o caminho do service account key se existir.
-set "KEY_PATH=%~dp0optimus-key.json"
-if exist "%KEY_PATH%" (
-    set "GOOGLE_APPLICATION_CREDENTIALS=%KEY_PATH%"
-    echo GOOGLE_APPLICATION_CREDENTIALS definido para %KEY_PATH%
-) else (
-    echo AVISO: optimus-key.json nao encontrado em %~dp0
-    echo Defina GOOGLE_APPLICATION_CREDENTIALS manualmente se quiser usar o Firestore remoto.
+if %ERRORLEVEL% neq 0 (
+    echo ERRO: Docker falhou!
+    docker compose logs brain-core
+    pause
+    goto MENU
 )
 
-echo Iniciando servidor backend em nova janela...
-start "Optimus Backend" cmd /k cd /d "%~dp0" ^&^& call ".venv\Scripts\activate.bat" ^&^& uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+echo [aguarde] Brain-Core inicializando... (8 segundos)
+timeout /t 8 >nul
 
-goto MENU
+echo [2/4] Abrindo Vision-Core...
+set "VISION_DIR=%~dp0..\..\vision-core"
+echo Vision-Core: %VISION_DIR%
 
-:RUN_TESTS
-call :ACTIVATE
+if not exist "%VISION_DIR%\venv\Scripts\python.exe" (
+    echo Criando ambiente do Vision-Core...
+    python -m venv "%VISION_DIR%\venv"
+)
+
+start "Optimus Vision-Core" /D "%VISION_DIR%" "%ComSpec%" /k "venv\Scripts\python.exe main.py"
+
+timeout /t 3 >nul
+
+echo [3/4] Abrindo Frontend HTTP Server...
+start "🖥️ Optimus Frontend (5500)" cmd /k "cd /d "%~dp0..\..\HologramOptimus" && echo. && echo [FRONTEND] http://127.0.0.1:5500 && echo. && python -m http.server 5500"
+
+timeout /t 2 >nul
+
+echo [4/4] Abrindo navegador...
+start "" "http://127.0.0.1:5500/index.html"
+
 echo.
-echo [SISTEMA] Injetando PYTHONPATH para o ambiente Windows...
+echo ================================================
+echo ✅ OPTIMUS ONLINE!
+echo ================================================
+echo 🧠 Brain-Core:  http://127.0.0.1:8000/health
+echo 👁️  Vision-Core: Rodando (janela separada)
+echo 🖥️  Frontend:     http://127.0.0.1:5500
 echo.
-REM Configura o caminho absoluto para o diretório brain-core para o Python achar o package 'app'
-set "PYTHONPATH=%~dp0"
-pytest "%~dp0..\tests"
 pause
 goto MENU
 
-:OPEN_FRONTEND
-REM Força o prompt de comando a usar a codificação UTF-8 (Page Code 65001) para aceitar o emoji
-chcp 65001 >nul
-
-REM Define os caminhos relativos corretos para o frontend
-set "FRONTEND_DIR=%~dp0..\..\HologramOptimus"
-set "FRONTEND_HTML=%~dp0..\..\HologramOptimus\index.html"
-
-REM Se não achar na pasta de trás, tenta na raiz do projeto atual
-if not exist "%FRONTEND_HTML%" (
-    set "FRONTEND_DIR=%~dp0.."
-    set "FRONTEND_HTML=%~dp0..\index.html"
+:START_BRAIN
+set REDIS_URL=redis://localhost:6379
+set "KEY_PATH=%~dp0optimus-key.json"
+if exist "%KEY_PATH%" (
+    set "GOOGLE_APPLICATION_CREDENTIALS=%KEY_PATH%"
 )
 
-if exist "%FRONTEND_HTML%" (
+echo Iniciando BRAIN-CORE em nova janela...
+cd /d "%~dp0.."
+docker compose up redis brain-core
+
+goto MENU
+
+:START_VISION
+echo.
+echo ================================================
+echo Iniciando VISION-CORE
+echo ================================================
+echo.
+
+set "VISION_DIR=%~dp0..\..\vision-core"
+
+echo [VISION] Diretorio:
+echo %VISION_DIR%
+echo.
+
+if not exist "%VISION_DIR%\venv\Scripts\python.exe" (
+    echo ERRO: Ambiente virtual do Vision-Core nao encontrado!
     echo.
-    echo [SISTEMA] Frontend encontrado! Iniciando servidor HTTP...
-    echo Abrindo em: http://127.0.0.1:5500/index.html
+    echo Esperado:
+    echo %VISION_DIR%\venv\Scripts\python.exe
     echo.
-    REM Rodamos o comando limpando as aspas problemáticas do CD
-    start "Optimus Frontend" cmd /k "chcp 65001 >nul && cd /d %FRONTEND_DIR% && python -m http.server 5500"
-    timeout /t 2 >nul
-    start "" "http://127.0.0.1:5500/index.html"
-) else (
-    echo =======================================================
-    echo AVISO: Nao foi possivel encontrar o arquivo index.html
-    echo Verifique o caminho da pasta: %FRONTEND_HTML%
-    echo =======================================================
+    pause
+    goto MENU
 )
-REM Restaura o padrão do terminal após rodar
-chcp 850 >nul
+
+echo [VISION] Iniciando camera + reconhecimento facial...
+echo.
+
+start "Optimus Vision-Core" cmd /k "cd /d "%VISION_DIR%" && "%VISION_DIR%\venv\Scripts\python.exe" main.py"
+
+echo.
+echo [VISION] Janela do Vision-Core foi iniciada.
+echo.
 pause
 goto MENU
 
@@ -130,7 +170,6 @@ goto MENU
 call :ACTIVATE
 echo.
 echo [SISTEMA] Recarregando / treinando o modelo NLP local...
-REM Garante que o Python encontre o package 'app' (estamos em %~dp0 que é brain-core)
 set "PYTHONPATH=%~dp0"
 python -c "from app.services.nlp_model import optimus_nlp; optimus_nlp.train(); print('retrain done')"
 if %ERRORLEVEL% equ 0 (
@@ -144,4 +183,3 @@ goto MENU
 :END
 endlocal
 exit /b
-'@ | Set-Content .\brain-core\start.bat -Encoding UTF8

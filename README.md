@@ -82,7 +82,7 @@ Pré-requisitos: Python 3.11 ou superior, Redis (localhost:6379) ou Docker, e op
      - `.\.venv\Scripts\Activate.ps1`
    - Instale dependências:
      - `python -m pip install --upgrade pip`
-     - `python -m pip install -r requirements.txt`
+     - `python -m pip install -r requirements.txt
    - Defina variáveis de ambiente no PowerShell:
      - `$env:REDIS_URL='redis://localhost:6379'`
      - `$env:OPENAI_API_KEY='sua_chave_aqui'`  # opcional

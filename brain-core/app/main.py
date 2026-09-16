@@ -11,7 +11,7 @@ from app.routes.hologram_routes import (
     redis_event_listener,
     infra_status_monitor,
 )
-from app.core.event_bus import listen_vision_events
+from app.services.event_listener import listen_vision_events
 
 
 # ============================================================

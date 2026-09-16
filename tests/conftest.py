@@ -1,7 +1,7 @@
 import pytest
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
-from httpx import AsyncClient
+#from httpx import AsyncClient
 
 # Garante o loop de eventos correto para testes assíncronos
 @pytest.fixture(scope="session")

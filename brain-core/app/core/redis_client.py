@@ -50,7 +50,8 @@ def initialize_redis():
             port=Config.REDIS_PORT,
             password=Config.REDIS_PASSWORD,
             decode_responses=True, # Facilita pegando strings direto em vez de bytes
-            socket_timeout=2.0     # Se o Redis real sumir, ele desiste em 2s e vai pro dummy
+            socket_timeout=2.0,     # Se o Redis real sumir, ele desiste em 2s e vai pro dummy
+            protocol=2,
         )
         # Testa a conexão real disparando um ping
         client.ping()

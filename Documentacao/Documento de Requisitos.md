@@ -6,7 +6,8 @@ Este documento reúne os requisitos essenciais e próximos passos do projeto Opt
 ## Requisitos Funcionais
 - [x] Conectar o `vision-core` ao Redis e enviar eventos de reconhecimento facial (pub/sub).
 - [x] Conectar o `brain-core` ao Redis para escutar eventos de visão (pub/sub) e responder.
-- [ ] Criar `event_service.py` para publicar/assinar eventos (holograma, voz, telemetria).
+- [X] Criar `event_service.py` para publicar/assinar eventos (holograma, voz, telemetria).
+- [x] Criar testes automatizados para o `EventService`.
 - [ ] Implementar `ai_service.py` (pipeline NLP local + fallback para Gemini/OpenAI).
 - [ ] Criar `context_service.py` para histórico, slots e contexto de sessão.
 - [x] Integrar o endpoint `/robot/chat` ao `AIService` e publicar respostas no Redis.

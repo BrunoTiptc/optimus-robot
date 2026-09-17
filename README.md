@@ -1,97 +1,391 @@
-# 🤖 Optimus Robot: Das Engrenagens às Nuvens
+🤖 Optimus Robot: Das Engrenagens às Nuvens
 
-### Sistema Robótico Distribuído com IA, Edge Computing e Presença Holográfica
+<div align="center">
 
-O **Optimus Robot** evoluiu de um conceito clássico de robótica física para um ecossistema de arquitetura de sistemas reais. Ele combina Inteligência Artificial, Edge Computing e Sistemas Distribuídos com uma interface holográfica de alta fidelidade visual, projetada para simular ambientes de produção que exigem resiliência, desacoplamento e escalabilidade.
+[![optimus-robot](https://img.shields.io/badge/backend-optimus--robot-111827?logo=github)](https://github.com/BrunoTiptc/optimus-robot)
+[![vision-core](https://img.shields.io/badge/vision-vision--core-0f766e?logo=github)](https://github.com/BrunoTiptc/vision-core)
+[![HologramOptimus](https://img.shields.io/badge/hologram-HologramOptimus-7c3aed?logo=github)](https://github.com/BrunoTiptc/HologramOptimus)
+[![Hologram3d](https://img.shields.io/badge/frontend-Hologram3d-e11d48)](../Hologram3d)
 
-> 💡 *"A presença não depende totalmente da matéria."* — O projeto documenta a transição de motores e rodas para uma presença de luz e lógica persistente.
+</div>
+
+---
+## Sistema Experimental de Inteligência Artificial, Engenharia de Software e Interfaces Robóticas Distribuídas
+
+O **Optimus Robot** é um projeto experimental que explora a integração entre **Inteligência Artificial, Engenharia de Software, Sistemas Distribuídos, Visão Computacional e Interfaces Inteligentes**.
+
+O projeto representa uma jornada de evolução tecnológica: das primeiras engrenagens de software até uma arquitetura preparada para futuras integrações com sistemas físicos.
+
+O objetivo não é apenas construir um robô, mas desenvolver um ecossistema inteligente composto por módulos independentes capazes de perceber, processar informações, comunicar estados e evoluir continuamente.
+
+> 💡 *"A presença não depende totalmente da matéria."*
+
+O Optimus explora novas formas de presença e interação através de código, visão computacional, interfaces holográficas e, futuramente, integração com hardware físico.
 
 ---
 
-## 📚 Fundamentação Teórica
+# 📚 Fundamentação Teórica
 
-*   **Engenharia de Software Evolucionária (Roger Pressman):** A arquitetura permite crescimento incremental, evoluindo de um protótipo físico simples para um sistema distribuído completo sem comprometer a base tecnológica.
-*   **Sistemas Sócio-Técnicos (Ian Sommerville):** Integra hardware, software e o contexto operacional. Considera falhas de sensores, latência de rede e a comunicação duplex entre múltiplos dispositivos físicos.
+O desenvolvimento do Optimus é fundamentado em conceitos da Engenharia de Software moderna.
 
----
+## Engenharia de Software Evolucionária — Roger Pressman
 
-## 🧠 Visão Geral da Arquitetura
+A arquitetura segue uma abordagem evolucionária, onde o sistema cresce através de ciclos incrementais de desenvolvimento.
 
-O sistema adota o padrão **Master–Worker / Orquestrador + Edge + Firmware Layer**.
+Cada módulo é projetado considerando:
 
-### 🔹 Componentes Principais
+- evolução contínua;
+- manutenção;
+- expansão de funcionalidades;
+- redução de acoplamento;
+- adaptação tecnológica.
 
-1.  **Master (Raspberry Pi - *brain-core*):** Orquestração central desenvolvida em FastAPI, gerenciando regras de negócio, memória de longo prazo no Firestore (Firebase) e decisões de IA.
-2.  **AI Accelerator (40 TOPS):** Módulo dedicado para visão computacional, reconhecimento de voz e inferência de modelos de linguagem (OpenAI / LangChain) em tempo real.
-3.  **Arduino (Firmware Layer):** Controle físico de baixo nível para sensores, motores e leitura de ambiente.
-4.  **Mensageria Assíncrona (Redis):** Barramento de eventos que garante comunicação desacoplada e de sub-milissegundo entre o cérebro e os demais módulos.
-5.  **Interface Holográfica (HologramOptimus):** Front-end em Three.js que renderiza a face do robô em tempo real, reagindo a estados via WebSockets.
-
-### 🔄 Fluxo de Dados Integrado
-
-*   **Captura:** Sensores físicos capturam dados do ambiente através do Arduino.
-*   **Processamento:** O Arduino envia eventos para o Master (Raspberry Pi/FastAPI).
-*   **Inteligência:** O Master processa o contexto (buscando memórias estruturadas no Firestore) e consulta o módulo de IA para tomada de decisões.
-*   **Feedback Visual:** O *brain-core* publica o estado no Redis, que é transmitido via WebSocket para o holograma 3D alterar sua animação e cor instantaneamente.
-*   **Ação Física:** O Master envia comandos de volta ao Arduino para execução no ambiente real.
+O Optimus não é tratado como um produto estático, mas como um sistema em constante evolução.
 
 ---
 
-## 🧩 Estrutura do Repositório
+## Sistemas Sociotécnicos — Ian Sommerville
 
-```text
+O projeto considera que sistemas inteligentes reais são formados pela interação entre diversos elementos:
+
+- software;
+- hardware;
+- sensores;
+- comunicação;
+- ambiente;
+- usuários.
+
+Essa visão orienta a construção de uma arquitetura preparada para desafios reais de sistemas distribuídos, como latência, falhas, integração e disponibilidade.
+
+---
+
+# 🌌 Organização do Ecossistema
+
+O Optimus é formado por múltiplos repositórios independentes que trabalham de forma integrada.
+
+Cada componente possui uma responsabilidade específica dentro da arquitetura.
+
+
+Optimus Robot Ecosystem
+
+├── optimus-robot
+│
+├── vision-core
+│
+├── HologramOptimus
+│
+└── Hologram3d
+
+
+---
+
+# 🧠 optimus-robot
+
+Repositório central de integração do sistema.
+
+Responsável pelo núcleo computacional do Optimus.
+
+Principais responsabilidades:
+
+- cérebro computacional;
+- API central;
+- processamento de eventos;
+- comunicação Redis Pub/Sub;
+- gerenciamento de contexto;
+- integração com Firebase/Firestore;
+- testes automatizados;
+- Docker e infraestrutura;
+- documentação arquitetural.
+
+## brain-core
+
+O núcleo principal utiliza:
+
+- Python;
+- FastAPI;
+- Uvicorn;
+- Pydantic;
+- Redis;
+- Firebase Admin;
+- Google Cloud Firestore;
+- NumPy;
+- Scikit-learn;
+- Docker;
+- Pytest.
+
+Estrutura principal:
+
+
 optimus-robot/
-├── brain-core/            # IA, Memória e API Central (Python/FastAPI) [10]
-│   ├── app/               # Lógica de rotas, services e core [10]
-│   ├── tests/             # Suíte de testes (Pytest + HTTPX) [11, 12]
-│   ├── Dockerfile         # Conteinerização do cérebro [10]
-│   └── requirements.txt   # Dependências (FastAPI, Redis, LangChain) [10, 13]
-├── firmware/              # Código embarcado (Arduino/C++) [Query]
-├── ai-accelerator/        # Integração com hardware de IA (40 TOPS) [Query]
-├── control-panel/         # Interface de telemetria (Node.js) - [Em breve] [Query]
-├── contracts/             # Definição de esquemas de mensagens JSON [Query, 134]
-├── docker-compose.yml     # Orquestração do ecossistema (FastAPI + Redis) [2, 14]
-├── .env.example           # Template de chaves (OpenAI, Firebase) [15, 16]
+
+├── brain-core/
+│
+│ ├── app/
+│ │ ├── core/
+│ │ ├── models/
+│ │ ├── routes/
+│ │ └── services/
+│ │
+│ ├── tests/
+│ ├── Dockerfile
+│ ├── requirements.txt
+│ ├── requirements-dev.txt
+│ └── start.bat
+│
+├── Documentacao/
+├── Arquitetura/
+├── tests/
+├── docker-compose.yml
 └── README.md
-🧪 Estratégia de QA e Automação
-O projeto utiliza uma pirâmide de testes para garantir a resiliência do sistema distribuído:
-Testes de Unidade e Integração: Implementados com Pytest, validando WebSockets, serviços de IA e integridade da memória no Firestore
-.
-Gestão de Testes (Qase.io): Casos de teste mapeados para validar o ciclo de boot (1.8s), resiliência a erros e sincronia labial do holograma
-.
-Automação E2E (Playwright): Validação visual da interface 3D, garantindo que os shaders e cores reflitam o estado real do back-end
-.
-🚀 Como Executar
-Pré-requisitos: Python 3.11 ou superior, Redis (localhost:6379) ou Docker, e opcionalmente FIRESTORE remoto com optimus-key.json.
 
-1) Use o launcher Windows (recomendado):
-   - Abra PowerShell
-   - Navegue até `optimus-robot\brain-core`
-   - Execute: `.\start.bat`
 
-   O `start.bat` faz:
-   - criação/ativação do `.venv`
-   - inicialização do servidor FastAPI
-   - definição automática de `GOOGLE_APPLICATION_CREDENTIALS`
-     quando `brain-core\optimus-key.json` estiver presente
+---
 
-2) Ou rode manualmente:
-   - Navegue até `optimus-robot\brain-core`
-   - Crie e ative o venv:
-     - `python -m venv .venv`
-     - `.\.venv\Scripts\Activate.ps1`
-   - Instale dependências:
-     - `python -m pip install --upgrade pip`
-     - `python -m pip install -r requirements.txt
-   - Defina variáveis de ambiente no PowerShell:
-     - `$env:REDIS_URL='redis://localhost:6379'`
-     - `$env:OPENAI_API_KEY='sua_chave_aqui'`  # opcional
-     - `$env:GOOGLE_APPLICATION_CREDENTIALS='C:\Users\Bruno PC\Desktop\Materias\Programacao\🤖 Optimus Robot\optimus-robot\brain-core\optimus-key.json'`
-   - Inicie o servidor:
-     - `uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`
+# 👁️ vision-core
 
-Acesso: O backend ficará disponível em `http://localhost:8000` e a documentação Swagger em `/docs`.
+Repositório independente responsável pela percepção visual do Optimus.
 
-Observação: se o `optimus-key.json` não estiver configurado, o servidor ainda iniciará em modo local/fallback, mas o Firestore remoto não funcionará.
+Sua função é transformar informações do ambiente em eventos compreensíveis pelo sistema.
 
-Este projeto é o QG de estudos de Bruno, conectando a paixão pela robótica com a excelência em Engenharia de Software e QA.
+Responsabilidades:
+
+- captura de vídeo;
+- processamento de imagens;
+- reconhecimento facial;
+- integração com câmera ou DroidCam;
+- publicação de eventos no Redis;
+- registro local de eventos visuais.
+
+Tecnologias:
+
+- Python;
+- OpenCV;
+- face_recognition;
+- Dlib;
+- NumPy;
+- Pillow;
+- Redis;
+- WebSockets.
+
+Fluxo:
+
+
+Câmera
+
+↓
+
+OpenCV
+
+↓
+
+Reconhecimento visual
+
+↓
+
+Evento vision.face_detected
+
+↓
+
+Redis Pub/Sub
+
+↓
+
+brain-core
+
+
+Exemplo de evento:
+
+```json
+{
+  "event_type": "vision.face_detected",
+  "data": {
+    "name": "Bruno",
+    "known": true
+  }
+}
+✨ HologramOptimus
+
+Repositório independente responsável pela interface holográfica web.
+
+Representa visualmente os estados internos do sistema.
+
+Responsabilidades:
+
+renderização da presença visual;
+animações;
+estados do robô;
+comunicação em tempo real;
+exibição de fala.
+
+Estados representados:
+
+idle;
+speaking;
+processing;
+success;
+error.
+
+Tecnologias:
+
+HTML5;
+CSS;
+JavaScript;
+Three.js;
+WebGL;
+GLSL Shaders;
+Web Speech API;
+WebSockets.
+
+Fluxo:
+
+brain-core
+
+↓
+
+WebSocket
+
+↓
+
+HologramOptimus
+
+↓
+
+Estado visual e fala
+🌐 Hologram3d
+
+Projeto frontend experimental independente para evolução da interface 3D.
+
+Não faz parte da pasta interna do optimus-robot.
+
+Tecnologias:
+
+React;
+TypeScript;
+Vite;
+Three.js;
+React Three Fiber;
+React Three Drei;
+WebGL.
+
+Estrutura:
+
+Hologram3d/
+
+└── meu-projeto/
+
+    ├── src/
+    ├── public/
+    ├── package.json
+    ├── vite.config.ts
+    └── tsconfig.json
+🔄 Arquitetura Integrada
+
+A comunicação entre os módulos segue uma arquitetura baseada em eventos.
+
+vision-core
+
+↓
+
+Redis Pub/Sub
+
+↓
+
+brain-core
+
+↓
+
+Processamento de eventos
+IA local
+Memória/contexto
+API FastAPI
+
+↓
+
+WebSocket
+
+↓
+
+HologramOptimus
+Hologram3d
+🔭 Visão Futura
+
+O Optimus possui uma visão de evolução para integração com hardware físico.
+
+Essas etapas fazem parte do planejamento futuro do projeto.
+
+Possíveis evoluções:
+
+sensores físicos;
+firmware embarcado;
+atuadores;
+controle de dispositivos reais;
+integração robótica.
+
+Uma possibilidade estudada para futuras gerações é a utilização de plataformas modernas de hardware embarcado para aceleração de Inteligência Artificial, como o Arduino Ventuno Q.
+
+Essa tecnologia representa uma visão futura de expansão do projeto e não faz parte da implementação atual.
+
+A ideia é que, no futuro, o Optimus possa aproximar ainda mais software, inteligência artificial e mundo físico.
+
+🧪 Engenharia de Qualidade
+
+A qualidade acompanha todas as etapas de desenvolvimento.
+
+O projeto utiliza conceitos de:
+
+testes automatizados;
+testes de integração;
+validação de comunicação entre serviços;
+documentação técnica;
+evolução segura da arquitetura.
+
+A engenharia de qualidade atua como uma camada de confiança para um sistema distribuído em crescimento.
+
+🚀 Execução
+Requisitos
+Python 3.11+
+Redis ou Docker
+Dependências instaladas conforme requirements
+Executando o Brain Core
+cd brain-core
+
+Criar ambiente:
+
+python -m venv .venv
+
+Ativar:
+
+.\.venv\Scripts\Activate.ps1
+
+Instalar:
+
+pip install -r requirements.txt
+
+Executar:
+
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+API:
+
+http://localhost:8000
+
+Swagger:
+
+http://localhost:8000/docs
+🌎 Filosofia
+
+O Optimus representa a união entre engenharia e imaginação.
+
+A engenharia fornece a estrutura.
+
+A inteligência artificial fornece novas possibilidades.
+
+A visão de futuro fornece o propósito.
+
+Cada módulo é uma engrenagem.
+
+Cada integração é uma nova conexão.
+
+Cada evolução aproxima o projeto da ideia inicial:
+
+Das Engrenagens às Nuvens.

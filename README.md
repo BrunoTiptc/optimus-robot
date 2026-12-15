@@ -343,15 +343,48 @@ A engenharia de qualidade atua como uma camada de confiança para um sistema dis
 
 🚀 Execução
 Requisitos
-Python 3.11+
+Python 3.12 recomendado (Python 3.11 tambem suportado; Python 3.13+ nao e compativel com o NumPy fixado)
 Redis ou Docker
 Dependências instaladas conforme requirements
+
+Para iniciar Redis e Brain-Core em Docker, execute `docker compose up -d --build` na raiz do repositório. O launcher define um nome fixo para o projeto Compose, evitando que o caminho curto do Windows crie uma segunda rede e conflite com containers existentes. O arquivo `.env` e as credenciais do Firebase são opcionais para iniciar; o Firestore ficará indisponível sem credenciais. O `start.bat` ativa a configuração Firebase automaticamente quando `brain-core/optimus-key.json` existe.
+
+### Instalação em uma máquina nova
+
+1. Instale Python 3.12 (64 bits) e Docker Desktop. Python 3.11 também é suportado.
+2. Clone o repositório e, no PowerShell, execute:
+
+```powershell
+cd brain-core
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+```
+
+3. Na raiz do repositório, inicie e verifique Redis e Brain-Core:
+
+```powershell
+docker compose up -d --build
+curl.exe http://127.0.0.1:8000/health
+```
+
+O endpoint deve retornar `{"status":"Optimus online"}`. O Compose não exige `.env` para o modo local. Para usar Firestore, baixe uma chave privada de conta de serviço Firebase e salve-a como `brain-core/optimus-key.json`. Esse arquivo é ignorado pelo Git e pelo contexto de build Docker; nunca o envie ao repositório ou a logs.
+
+Para a opção 1 do `brain-core/start.bat` (sistema completo), clone também o repositório Vision-Core ao lado de `optimus-robot`. O launcher e `vision-core\setup.ps1` usam automaticamente os caminhos curtos do Windows, necessários porque o dlib não abre modelos em caminhos com acentos, como `Área de Trabalho`. O setup cria `vision-core\venv` com Python 3.12 (ou 3.11) e instala/verifica as dependências. Se o volume não tiver nomes de caminho curtos habilitados, mova os clones para um caminho ASCII como `C:\dev\Optimus`. Sem o Vision-Core configurado, use a opção 2 para iniciar somente Brain-Core.
+
+Se já houver um `.venv` criado com outra versão do Python, remova-o e recrie com Python 3.11 ou 3.12. O launcher `brain-core/start.bat` prefere Python 3.12 e verifica a versão antes de instalar dependências.
+
+### CI/CD
+
+Os workflows do GitHub Actions executam os testes do Brain-Core com Python 3.11 e 3.12, validam a inicialização Docker sem `.env` nem credenciais Firebase e verificam a instalação/importação dos modelos do Vision-Core. Isso detecta incompatibilidades de Python, dependências e configuração antes de integrar alterações. Segredos de produção devem ser configurados no gerenciador de secrets do CI, nunca gravados nos arquivos do repositório.
+
 Executando o Brain Core
 cd brain-core
 
 Criar ambiente:
 
-python -m venv .venv
+py -3.11 -m venv .venv
 
 Ativar:
 
@@ -359,7 +392,7 @@ Ativar:
 
 Instalar:
 
-pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 
 Executar:
 

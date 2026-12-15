@@ -2,11 +2,14 @@
 REM Launcher do Optimus Robot
 setlocal enabledelayedexpansion
 
-cd /d "%~dp0"
+cd /d "%~sdp0"
+set "COMPOSE_PROJECT_NAME=optimus-robot"
 
-if not exist "%~dp0.venv\Scripts\activate.bat" (
+if not exist "%~sdp0.venv\Scripts\activate.bat" (
     echo Criando ambiente virtual...
-    python -m venv "%~dp0.venv"
+    py -3.12 -m venv "%~sdp0.venv" >nul 2>&1
+    if errorlevel 1 py -3.11 -m venv "%~sdp0.venv" >nul 2>&1
+    if errorlevel 1 python -m venv "%~sdp0.venv"
 )
 
 :MENU
@@ -45,14 +48,27 @@ goto MENU
 
 
 :ACTIVATE
-if not exist "%~dp0.venv\Scripts\activate.bat" (
+if not exist "%~sdp0.venv\Scripts\activate.bat" (
     echo Ambiente virtual nao encontrado.
     echo Criando ambiente virtual...
-    python -m venv "%~dp0.venv"
+    py -3.12 -m venv "%~sdp0.venv" >nul 2>&1
+    if errorlevel 1 py -3.11 -m venv "%~sdp0.venv" >nul 2>&1
+    if errorlevel 1 python -m venv "%~sdp0.venv"
 )
 
-call "%~dp0.venv\Scripts\activate.bat"
+call "%~sdp0.venv\Scripts\activate.bat"
 goto :eof
+
+
+:CHECK_PYTHON
+python -c "import sys; sys.exit(0 if sys.version_info[:2] in ((3, 11), (3, 12)) else 1)"
+if errorlevel 1 (
+    echo.
+    echo Versao Python nao suportada para as dependencias fixadas.
+    echo Apague brain-core\.venv e recrie com Python 3.11 ou 3.12.
+    exit /b 1
+)
+exit /b 0
 
 
 :INSTALL_DEPS
@@ -64,8 +80,14 @@ echo.
 
 call :ACTIVATE
 
+call :CHECK_PYTHON
+if errorlevel 1 (
+    pause
+    goto MENU
+)
+
 python -m pip install --upgrade pip
-python -m pip install -r "%~dp0requirements-dev.txt"
+python -m pip install -r "%~sdp0requirements-dev.txt"
 
 echo.
 if %ERRORLEVEL% equ 0 (
@@ -97,7 +119,7 @@ echo O resultado detalhado sera exibido abaixo.
 echo.
 
 call :ACTIVATE
-cd /d "%~dp0.."
+cd /d "%~sdp0.."
 
 python -m pytest -c pyteste.ini -v --tb=short
 
@@ -122,11 +144,15 @@ echo Iniciando sistema completo
 echo ================================================
 echo.
 
-cd /d "%~dp0.."
+cd /d "%~sdp0.."
 
 echo Iniciando Redis e Brain-Core...
 docker compose down >nul 2>&1
-docker compose up -d redis brain-core
+if exist "%~sdp0optimus-key.json" (
+    docker compose -f docker-compose.yml -f docker-compose.firebase.yml up -d --build redis brain-core
+) else (
+    docker compose up -d --build redis brain-core
+)
 
 if %ERRORLEVEL% neq 0 (
     echo Erro ao iniciar Docker.
@@ -138,12 +164,25 @@ if %ERRORLEVEL% neq 0 (
 echo Aguardando Brain-Core...
 timeout /t 8 >nul
 
-set "VISION_DIR=%~dp0..\..\vision-core"
+set "VISION_DIR=%~sdp0..\..\vision-core"
 
 if not exist "%VISION_DIR%\venv\Scripts\python.exe" (
     echo Ambiente do Vision-Core nao encontrado.
     echo Caminho esperado:
     echo %VISION_DIR%\venv\Scripts\python.exe
+    echo.
+    echo Configure o ambiente executando:
+    echo powershell -ExecutionPolicy Bypass -File "%VISION_DIR%\setup.ps1"
+    echo Ou escolha a opcao 2 para iniciar somente o Brain-Core.
+    pause
+    goto MENU
+)
+
+"%VISION_DIR%\venv\Scripts\python.exe" -c "import sys; sys.exit(0 if all(ord(c) < 128 for c in sys.prefix) else 1)"
+if errorlevel 1 (
+    echo O caminho do ambiente Vision-Core contem caracteres nao ASCII.
+    echo O dlib nao consegue abrir os modelos nesse caminho no Windows.
+    echo Execute o setup.ps1 atualizado para reinstalar via caminho curto do Windows.
     pause
     goto MENU
 )
@@ -154,7 +193,7 @@ start "Optimus Vision-Core" /D "%VISION_DIR%" "%ComSpec%" /k "venv\Scripts\pytho
 timeout /t 3 >nul
 
 echo Iniciando frontend...
-start "Optimus Frontend" cmd /k "cd /d "%~dp0..\..\HologramOptimus" && python -m http.server 5500"
+start "Optimus Frontend" cmd /k "cd /d "%~sdp0..\..\HologramOptimus" && python -m http.server 5500"
 
 timeout /t 2 >nul
 
@@ -180,15 +219,19 @@ echo ================================================
 echo.
 
 set "REDIS_URL=redis://localhost:6379"
-set "KEY_PATH=%~dp0optimus-key.json"
+set "KEY_PATH=%~sdp0optimus-key.json"
 
 if exist "%KEY_PATH%" (
     set "GOOGLE_APPLICATION_CREDENTIALS=%KEY_PATH%"
 )
 
-cd /d "%~dp0.."
+cd /d "%~sdp0.."
 
-docker compose up redis brain-core
+if exist "%~sdp0optimus-key.json" (
+    docker compose -f docker-compose.yml -f docker-compose.firebase.yml up --build redis brain-core
+) else (
+    docker compose up --build redis brain-core
+)
 
 pause
 goto MENU
@@ -201,7 +244,7 @@ echo Iniciando Vision-Core
 echo ================================================
 echo.
 
-set "VISION_DIR=%~dp0..\..\vision-core"
+set "VISION_DIR=%~sdp0..\..\vision-core"
 
 if not exist "%VISION_DIR%\venv\Scripts\python.exe" (
     echo Ambiente virtual do Vision-Core nao encontrado.
@@ -231,7 +274,7 @@ goto MENU
 :OPEN_REACT_FRONTEND
 cls
 
-set "REACT_DIR=%~dp0..\..\Hologram3d\Hologram3d\meu-projeto"
+set "REACT_DIR=%~sdp0..\..\Hologram3d\Hologram3d\meu-projeto"
 
 if exist "%REACT_DIR%\package.json" (
     start "Optimus React Frontend" cmd /k "cd /d "%REACT_DIR%" && npm install && npm run dev"
@@ -253,7 +296,7 @@ echo.
 
 call :ACTIVATE
 
-set "PYTHONPATH=%~dp0"
+set "PYTHONPATH=%~sdp0"
 
 python -c "from app.services.nlp_model import optimus_nlp; optimus_nlp.train(); print('retrain concluido')"
 

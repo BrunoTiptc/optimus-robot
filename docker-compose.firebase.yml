@@ -1,0 +1,6 @@
+services:
+  brain-core:
+    volumes:
+      - ./brain-core/optimus-key.json:/app/optimus-key.json:ro
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /app/optimus-key.json

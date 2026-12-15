@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 # Evita arquivos .pyc e garante logs em tempo real
 ENV PYTHONDONTWRITEBYTECODE=1

@@ -1,0 +1,54 @@
+name: Brain-Core CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            brain-core/requirements.txt
+            brain-core/requirements-dev.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r brain-core/requirements-dev.txt
+
+      - name: Run tests
+        run: python -m pytest -c pyteste.ini -v --tb=short
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build and start services
+        run: docker compose up -d --build
+
+      - name: Check Brain-Core health
+        run: curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/health
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs brain-core redis
+
+      - name: Stop services
+        if: always()
+        run: docker compose down

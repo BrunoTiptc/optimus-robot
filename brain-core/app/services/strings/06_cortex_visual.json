@@ -1,0 +1,26 @@
+{
+  "examples": [
+    "o córtex visual não está respondendo",
+    "o cortex visual nao esta respondendo",
+    "córtex visual não responde",
+    "cortex visual nao responde",
+    "o vision core não está respondendo",
+    "vision core nao responde",
+    "o vision core parou",
+    "a câmera não conecta",
+    "a camera nao conecta com o vision core",
+    "não aparece imagem da câmera",
+    "nao aparece imagem da camera",
+    "não reconhece meu rosto",
+    "nao reconhece meu rosto",
+    "meu rosto não está sendo reconhecido",
+    "o córtex visual está offline",
+    "o cortex visual nao esta funcionando",
+    "a câmera do droidcam está desconectada"
+  ],
+  "responses": [
+    "Para verificar o Córtex Visual, confirme que o DroidCam está transmitindo e que o Vision-Core está conectado ao Redis.",
+    "Confira se o celular e o computador estão na mesma rede Wi-Fi e se a URL do DroidCam em vision-core/main.py está correta.",
+    "A API do Brain-Core pode estar online mesmo se a câmera estiver desconectada. Verifique o endereço e a porta do fluxo do DroidCam."
+  ]
+}

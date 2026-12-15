@@ -3,6 +3,7 @@ import json
 import math
 import re
 import random
+import unicodedata
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -22,8 +23,13 @@ class OptimusNLP:
         self.train()
 
     def _tokenize(self, text: str) -> List[str]:
-        # Limpa pontuaÃ§Ãµes e converte para minÃºsculas
-        cleaned = re.sub(r'[^\w\s]', '', text.lower())
+        normalized = unicodedata.normalize("NFD", text.casefold())
+        normalized = "".join(
+            character
+            for character in normalized
+            if unicodedata.category(character) != "Mn"
+        )
+        cleaned = re.sub(r'[^\w\s]', '', normalized)
         return [w for w in cleaned.split() if w]
 
     def train(self):

@@ -1,0 +1,4 @@
+{
+  "examples": ["obrigado","obrigada","muito obrigado","muito obrigada","valeu","agradeço","brigado"],
+  "responses": ["Por nada, {operator}! Estou por aqui.","Sempre à disposição, {operator}. O que mais precisa?"]
+}

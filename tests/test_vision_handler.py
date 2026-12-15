@@ -8,12 +8,12 @@ from app.services import vision_handler
 
 @pytest.mark.asyncio
 async def test_face_detected_publishes_hologram_speech(monkeypatch):
-    fake_event_service = Mock()
+    fake_event_bus = Mock()
 
     monkeypatch.setattr(
         vision_handler,
-        "event_service",
-        fake_event_service,
+        "event_bus",
+        fake_event_bus,
     )
 
     event = SimpleNamespace(
@@ -25,15 +25,13 @@ async def test_face_detected_publishes_hologram_speech(monkeypatch):
 
     await vision_handler.handle_face_detected(event)
 
-    fake_event_service.publish.assert_called_once_with(
-        event="hologram.speech",
-        source="brain-core",
-        payload={
+    fake_event_bus.publish_event.assert_called_once_with(
+        channel="optimus:hologram:speech",
+        event_type="voice_broadcast",
+        data={
             "text": (
                 "Saudações, Bruno. "
                 "Meus sistemas visuais estão online e operacionais."
             ),
-            "name": "Bruno",
-            "known": True,
         },
     )

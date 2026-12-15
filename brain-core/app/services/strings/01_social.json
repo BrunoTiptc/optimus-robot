@@ -1,4 +1,4 @@
 ﻿{
-  "examples": ["olá","oi","bom dia","boa tarde","boa noite","olá optimus","e aí robô","tudo bem","obrigado","valeu","até mais","tchau"],
-  "responses": ["Olá, {operator}! Eu sou o cérebro virtual do Optimus. Em que posso ajudar?","Obrigado, {operator}! Fico à disposição."]
+  "examples": ["olá","oi","bom dia","boa tarde","boa noite","olá optimus","e aí robô","tudo bem","como vai"],
+  "responses": ["Olá, {operator}! Eu sou o cérebro virtual do Optimus. Em que posso ajudar?","Olá, {operator}! Pronto para ajudar."]
 }

@@ -2,5 +2,7 @@
   "01_social": {"file": "strings/01_social.json"},
   "02_operacional": {"file": "strings/02_operacional.json"},
   "03_identidade": {"file": "strings/03_identidade.json"},
-  "04_tecnica": {"file": "strings/04_tecnica.json"}
+  "04_tecnica": {"file": "strings/04_tecnica.json"},
+  "05_agradecimento": {"file": "strings/05_agradecimento.json"},
+  "06_cortex_visual": {"file": "strings/06_cortex_visual.json"}
 }

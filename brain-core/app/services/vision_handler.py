@@ -1,4 +1,4 @@
-from app.services.event_service import event_service
+from app.core.event_bus import event_bus
 
 
 async def handle_face_detected(event):
@@ -13,12 +13,8 @@ async def handle_face_detected(event):
     else:
         text = "Atenção. Identidade não reconhecida."
 
-    event_service.publish(
-        event="hologram.speech",
-        source="brain-core",
-        payload={
-            "text": text,
-            "name": name,
-            "known": known,
-        },
+    event_bus.publish_event(
+        channel="optimus:hologram:speech",
+        event_type="voice_broadcast",
+        data={"text": text},
     )

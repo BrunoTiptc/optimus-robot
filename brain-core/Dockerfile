@@ -8,6 +8,7 @@ ENV PYTHONUNBUFFERED=1
 RUN adduser --disabled-password --gecos '' optimus_user
 
 WORKDIR /app
+RUN chown optimus_user:optimus_user /app
 
 # 2. Instala dependências como root (aproveitando o cache)
 COPY requirements.txt .

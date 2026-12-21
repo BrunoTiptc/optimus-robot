@@ -7,6 +7,11 @@ services:
     networks:
       - optimus-net
     restart: always
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   brain-core:
     build: ./brain-core
@@ -14,7 +19,8 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
     env_file:
       - path: .env
         required: false
@@ -26,6 +32,18 @@ services:
     networks:
       - optimus-net
     restart: on-failure
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
 
 networks:
   optimus-net:
